@@ -1,5 +1,0 @@
-{
-  "/injection/editState/[id]/page": "app/injection/editState/[id]/page.js",
-  "/injection/page": "app/injection/page.js",
-  "/api/injection/route": "app/api/injection/route.js"
-}

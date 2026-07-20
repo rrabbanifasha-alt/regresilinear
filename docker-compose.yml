@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rafhan
+      POSTGRES_PASSWORD: rafhan
+      POSTGRES_DB: rafhan_journeys
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rafhan -d rafhan_journeys']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      USE_SQLITE: "false"
+      DATABASE_URL: postgres://rafhan:rafhan@postgres:5432/rafhan_journeys
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-change-me-in-production-use-openssl-rand}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:3000}
+      NODE_ENV: production
+    volumes:
+      - media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Local development database only (optional): docker compose up postgres
+  # Then: bun install && bun run dev && bun run seed
+
+volumes:
+  pgdata:
+  media:
